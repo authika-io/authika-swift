@@ -1,0 +1,46 @@
+name: SDK tests
+# macOS runners are slow to start and are billed on private repositories. New
+# commits on a pull request cancel the previous run.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # The synthetic issuer with the native demo clients (authika-io/authika#447).
+  ISSUER_COMMIT: b88cdda927d92a621a5d4ac167eabb3eacc5ae7e
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash Tests/build-issuer.sh "$RUNNER_TEMP/authika" "$ISSUER_COMMIT"
+      - name: Test the client, also against the real issuer
+        run: AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc" swift test -Xswiftc -warnings-as-errors
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash Tests/build-issuer.sh "$RUNNER_TEMP/authika" "$ISSUER_COMMIT"
+      - name: Test with the Apple cryptography
+        run: AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc" swift test -Xswiftc -warnings-as-errors
+      - name: Test the Keychain and the whole flow in a simulator
+        run: bash Tests/simulator.sh "$RUNNER_TEMP/authika/target/debug/examples/oidc" "$RUNNER_TEMP/flow.xcresult"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: simulator-result
+          path: ${{ runner.temp }}/flow.xcresult
+          retention-days: 3
+          if-no-files-found: ignore

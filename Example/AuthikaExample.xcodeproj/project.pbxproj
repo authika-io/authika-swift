@@ -1,0 +1,53 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		CFE15628F0411D1510A428E3 = {isa = PBXBuildFile; productRef = 8EC954F9831BD0672D94FC72; };
+		8EC954F9831BD0672D94FC72 = {isa = XCSwiftPackageProductDependency; productName = Authika; };
+		56D216FEC75B6E89E1CE2310 = {isa = PBXBuildFile; productRef = 12E7E3EDCAA6BE4EA95D4435; };
+		12E7E3EDCAA6BE4EA95D4435 = {isa = XCSwiftPackageProductDependency; productName = AuthikaUI; };
+		4695F511CF517121B10CA8FA = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AuthikaExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1C8C48A1B567B0D7CBDF456A = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		C331B73D15DFBDAAD24632DE = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D0B0A96A67A1CB880DF52DCB = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		8014653A8D1C1F0290CAC5E4 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (CFE15628F0411D1510A428E3, 56D216FEC75B6E89E1CE2310, ); runOnlyForDeploymentPostprocessing = 0; };
+		7BC23674D789E90CB13FA8E7 = {isa = PBXNativeTarget; buildConfigurationList = 91F297A4926BCE453BD570DF; buildPhases = (C331B73D15DFBDAAD24632DE, 8014653A8D1C1F0290CAC5E4, D0B0A96A67A1CB880DF52DCB, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (1C8C48A1B567B0D7CBDF456A, ); name = AuthikaExample; packageProductDependencies = (8EC954F9831BD0672D94FC72, 12E7E3EDCAA6BE4EA95D4435, ); productName = AuthikaExample; productReference = 4695F511CF517121B10CA8FA; productType = "com.apple.product-type.application"; };
+		5E0C23E162F03F8A7CA3EE8A = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "io.authika.example"; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; }; name = Debug; };
+		9DE051FEE833C17765B7989D = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "io.authika.example"; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; }; name = Release; };
+		91F297A4926BCE453BD570DF = {isa = XCConfigurationList; buildConfigurations = (5E0C23E162F03F8A7CA3EE8A, 9DE051FEE833C17765B7989D, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		AAF5511498FDB0B2B42DEC67 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KeychainTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		90D7BA16C523634F2CB86124 = {isa = PBXFileSystemSynchronizedRootGroup; path = KeychainTests; sourceTree = "<group>"; };
+		C4163F7A9C2482C86FDE780F = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B6DB6834021E09F1BA40C518 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1D29195EF5A62788A0FE2E0A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		ED7F52CDF87DC5991FC0BB13 = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 7BC23674D789E90CB13FA8E7; remoteInfo = AuthikaExample; };
+		0817B252FDFDDCC40107B670 = {isa = PBXTargetDependency; target = 7BC23674D789E90CB13FA8E7; targetProxy = ED7F52CDF87DC5991FC0BB13; };
+		5162BA99A88C8D3946EB1F68 = {isa = PBXNativeTarget; buildConfigurationList = 50D81F563CD03BC59EEE3113; buildPhases = (C4163F7A9C2482C86FDE780F, 1D29195EF5A62788A0FE2E0A, B6DB6834021E09F1BA40C518, ); buildRules = (); dependencies = (0817B252FDFDDCC40107B670, ); fileSystemSynchronizedGroups = (90D7BA16C523634F2CB86124, ); name = KeychainTests; packageProductDependencies = (); productName = KeychainTests; productReference = AAF5511498FDB0B2B42DEC67; productType = "com.apple.product-type.bundle.unit-test"; };
+		0AD51B5F760F2D21494D8649 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "io.authika.example.KeychainTests"; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; CODE_SIGN_STYLE = Automatic; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AuthikaExample.app/AuthikaExample"; BUNDLE_LOADER = "$(TEST_HOST)"; }; name = Debug; };
+		004691D77B5AF0BD567059BC = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "io.authika.example.KeychainTests"; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; CODE_SIGN_STYLE = Automatic; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AuthikaExample.app/AuthikaExample"; BUNDLE_LOADER = "$(TEST_HOST)"; }; name = Release; };
+		50D81F563CD03BC59EEE3113 = {isa = XCConfigurationList; buildConfigurations = (0AD51B5F760F2D21494D8649, 004691D77B5AF0BD567059BC, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		8ED21E1641AA6377DC986BB7 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FlowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		91CC77F7C6D9D4C71245772B = {isa = PBXFileSystemSynchronizedRootGroup; path = FlowTests; sourceTree = "<group>"; };
+		8FF2CE2AB82DB15E495A6603 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		EA75F0B9E4B0E463160C848B = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		50B4A5BAA34CF7B2AAD97D49 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		22DC3EA233BA15C2E80B9961 = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 7BC23674D789E90CB13FA8E7; remoteInfo = AuthikaExample; };
+		650EEC0188F8B8ED62994AC9 = {isa = PBXTargetDependency; target = 7BC23674D789E90CB13FA8E7; targetProxy = 22DC3EA233BA15C2E80B9961; };
+		541A5F7E3C8EA0A327F4D24B = {isa = PBXNativeTarget; buildConfigurationList = 24959721311194AAE3727E23; buildPhases = (8FF2CE2AB82DB15E495A6603, 50B4A5BAA34CF7B2AAD97D49, EA75F0B9E4B0E463160C848B, ); buildRules = (); dependencies = (650EEC0188F8B8ED62994AC9, ); fileSystemSynchronizedGroups = (91CC77F7C6D9D4C71245772B, ); name = FlowTests; packageProductDependencies = (); productName = FlowTests; productReference = 8ED21E1641AA6377DC986BB7; productType = "com.apple.product-type.bundle.ui-testing"; };
+		D131ED3909C487A807726F22 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "io.authika.example.FlowTests"; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; CODE_SIGN_STYLE = Automatic; TEST_TARGET_NAME = AuthikaExample; }; name = Debug; };
+		4B7395E6102A43646387D598 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "io.authika.example.FlowTests"; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; CODE_SIGN_STYLE = Automatic; TEST_TARGET_NAME = AuthikaExample; }; name = Release; };
+		24959721311194AAE3727E23 = {isa = XCConfigurationList; buildConfigurations = (D131ED3909C487A807726F22, 4B7395E6102A43646387D598, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		38ED9A93D41987788C1DCE78 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = "1,2"; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1; CLANG_ENABLE_MODULES = YES; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; }; name = Debug; };
+		2A6E232D5AC782A2FB7D54B1 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = "1,2"; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1; CLANG_ENABLE_MODULES = YES; SWIFT_TREAT_WARNINGS_AS_ERRORS = YES; SWIFT_COMPILATION_MODE = wholemodule; }; name = Release; };
+		1746C6E2409525C3FFBB01D7 = {isa = XCConfigurationList; buildConfigurations = (38ED9A93D41987788C1DCE78, 2A6E232D5AC782A2FB7D54B1, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		86024CAD1E83101D97359D73 = {isa = PBXGroup; children = (4695F511CF517121B10CA8FA, AAF5511498FDB0B2B42DEC67, 8ED21E1641AA6377DC986BB7, ); name = Products; sourceTree = "<group>"; };
+		CAF9B6B99962BF5C22648242 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FAD58DE7366495DB4650CFEF = {isa = PBXGroup; children = (1C8C48A1B567B0D7CBDF456A, 90D7BA16C523634F2CB86124, 91CC77F7C6D9D4C71245772B, CAF9B6B99962BF5C22648242, 86024CAD1E83101D97359D73, ); sourceTree = "<group>"; };
+		A46A1BCE0B67C45BEC8F435B = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
+		46F86FAA6BBF9AC94A7E4595 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; TargetAttributes = {5162BA99A88C8D3946EB1F68 = {TestTargetID = 7BC23674D789E90CB13FA8E7; }; 541A5F7E3C8EA0A327F4D24B = {TestTargetID = 7BC23674D789E90CB13FA8E7; }; }; }; buildConfigurationList = 1746C6E2409525C3FFBB01D7; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = FAD58DE7366495DB4650CFEF; minimizedProjectReferenceProxies = 1; packageReferences = (A46A1BCE0B67C45BEC8F435B, ); preferredProjectObjectVersion = 77; productRefGroup = 86024CAD1E83101D97359D73; projectDirPath = ""; projectRoot = ""; targets = (7BC23674D789E90CB13FA8E7, 5162BA99A88C8D3946EB1F68, 541A5F7E3C8EA0A327F4D24B, ); };
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}
