@@ -1,6 +1,6 @@
 name: SDK tests
-# macOS runners cost about ten times as much as Linux ones on a private
-# repository. Pushes to a pull request cancel the previous run.
+# macOS runners are slow to start and are billed on private repositories. New
+# commits on a pull request cancel the previous run.
 on:
   pull_request:
   push:
