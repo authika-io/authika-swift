@@ -1,0 +1,48 @@
+name: SDK tests
+# macOS runners cost about ten times as much as Linux ones on a private
+# repository. Pushes to a pull request cancel the previous run.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # The synthetic issuer with the native demo clients (authika-io/authika#447).
+  ISSUER_COMMIT: d138797e7078cbe8f289f2dfab11c9aa7cd10e57
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash Tests/build-issuer.sh "$RUNNER_TEMP/authika" "$ISSUER_COMMIT"
+      - name: Test the client, also against the real issuer
+        run: AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc" swift test -Xswiftc -warnings-as-errors
+  ios:
+    # Do not spend macOS minutes on a change that already fails on Linux.
+    needs: linux
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash Tests/build-issuer.sh "$RUNNER_TEMP/authika" "$ISSUER_COMMIT"
+      - name: Test with the Apple cryptography
+        run: AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc" swift test -Xswiftc -warnings-as-errors
+      - name: Test the Keychain and the whole flow in a simulator
+        run: bash Tests/simulator.sh "$RUNNER_TEMP/authika/target/debug/examples/oidc" "$RUNNER_TEMP/flow.xcresult"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: failure()
+        with:
+          name: simulator-result
+          path: ${{ runner.temp }}/flow.xcresult
+          retention-days: 3
+          if-no-files-found: ignore
