@@ -4,7 +4,7 @@ name: SDK tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-jwdz4y]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,8 +26,6 @@ jobs:
       - name: Test the client, also against the real issuer
         run: AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc" swift test -Xswiftc -warnings-as-errors
   ios:
-    # Do not spend macOS minutes on a change that already fails on Linux.
-    needs: linux
     runs-on: macos-26
     timeout-minutes: 30
     steps:
