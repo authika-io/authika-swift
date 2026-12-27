@@ -4,7 +4,7 @@ name: SDK tests
 on:
   pull_request:
   push:
-    branches: [main, claude/project-thread-jwdz4y]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
