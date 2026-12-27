@@ -31,7 +31,7 @@ import FoundationNetworking
 
     @Test func closingTheBrowserLeavesNoTrace() async throws {
         let f = Fixture()
-        f.issuer.onBrowser.set { _, _ throws(AuthikaError) in throw .cancelled }
+        f.issuer.onBrowser.set { _, _ in throw AuthikaError.cancelled }
         await #expect(throws: AuthikaError.cancelled) { try await f.client.signIn() }
         #expect(f.issuer.requests.isEmpty && f.storage.session.get() == nil)
         // The next attempt works.
@@ -48,7 +48,7 @@ import FoundationNetworking
         #expect(f.issuer.requests.isEmpty)
         // A callback of an earlier attempt is refused as well.
         let old = Box<URL?>(nil)
-        f.issuer.onBrowser.set { _, callback throws(AuthikaError) in old.set(callback); throw .cancelled }
+        f.issuer.onBrowser.set { _, callback in old.set(callback); throw AuthikaError.cancelled }
         await #expect(throws: AuthikaError.cancelled) { try await f.client.signIn() }
         f.issuer.onBrowser.set { _, _ in old.get()! }
         await #expect(throws: AuthikaError.invalidCallback) { try await f.client.signIn() }
@@ -94,7 +94,7 @@ import FoundationNetworking
 
     @Test func outageDuringSignInIsReported() async throws {
         let f = Fixture()
-        f.issuer.before.set { _ throws(TransportError) in throw .notSent }
+        f.issuer.before.set { _ in throw TransportError.notSent }
         await #expect(throws: AuthikaError.unavailable) { try await f.client.signIn() }
         f.issuer.before.set { _ in Response(status: 429) }
         await #expect(throws: AuthikaError.unavailable) { try await f.client.signIn() }
@@ -140,7 +140,7 @@ import FoundationNetworking
         let f = Fixture()
         _ = try await f.client.signIn()
         f.elapsed.set(.seconds(120))
-        f.issuer.before.set { _ throws(TransportError) in throw .notSent }
+        f.issuer.before.set { _ in throw TransportError.notSent }
         await #expect(throws: AuthikaError.unavailable) { try await f.token() }
         f.issuer.before.set { _ in Response(status: 429) }
         await #expect(throws: AuthikaError.unavailable) { try await f.token() }
@@ -153,8 +153,8 @@ import FoundationNetworking
         let f = Fixture()
         _ = try await f.client.signIn()
         f.elapsed.set(.seconds(120))
-        f.issuer.after.set { request, response throws(TransportError) in
-            if request.url!.lastPathComponent == "token" { throw .unknownOutcome }
+        f.issuer.after.set { request, response in
+            if request.url!.lastPathComponent == "token" { throw TransportError.unknownOutcome }
             return response
         }
         await #expect(throws: AuthikaError.sessionEnded) { try await f.token() }
@@ -226,7 +226,7 @@ import FoundationNetworking
         let f = Fixture()
         let session = try await f.client.signIn()
         let next = f.relaunched()
-        f.issuer.before.set { _ throws(TransportError) in throw .notSent }
+        f.issuer.before.set { _ in throw TransportError.notSent }
         await #expect(throws: AuthikaError.unavailable) { try await next.restore() }
         #expect(await next.session == nil)
         f.issuer.before.set(nil)
@@ -335,7 +335,7 @@ import FoundationNetworking
     @Test func offlineSignOutCanBeRetried() async throws {
         let f = Fixture()
         _ = try await f.client.signIn()
-        f.issuer.before.set { _ throws(TransportError) in throw .notSent }
+        f.issuer.before.set { _ in throw TransportError.notSent }
         await #expect(throws: AuthikaError.signOutUnconfirmed) { try await f.client.signOut() }
         #expect(await f.client.session == nil && f.storage.session.get() == nil && f.issuer.alive)
         f.issuer.before.set(nil)

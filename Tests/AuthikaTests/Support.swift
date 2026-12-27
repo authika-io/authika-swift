@@ -146,15 +146,16 @@ final class FakeIssuer: Transport, Browser {
         var requests: [String] = []
         var opened = 0
     }
-    typealias Override = @Sendable (URLRequest) async throws(TransportError) -> Response?
+    // Untyped, because Swift 6.4 crashes on closures with typed throws here.
+    typealias Override = @Sendable (URLRequest) async throws -> Response?
 
     let configuration: Configuration
     let state = Box(State())
     /// Runs before the normal answer. Returning nil continues normally.
     let before = Box<Override?>(nil)
     /// Replaces a normal answer after the issuer has acted.
-    let after = Box<(@Sendable (URLRequest, Response) throws(TransportError) -> Response)?>(nil)
-    let onBrowser = Box<(@Sendable (URL, URL) async throws(AuthikaError) -> URL)?>(nil)
+    let after = Box<(@Sendable (URLRequest, Response) throws -> Response)?>(nil)
+    let onBrowser = Box<(@Sendable (URL, URL) async throws -> URL)?>(nil)
     let claims = Box<[String: String]>([:])
 
     init(_ configuration: Configuration = .demo(.east)) { self.configuration = configuration }
@@ -176,16 +177,20 @@ final class FakeIssuer: Transport, Browser {
             ("code", code), ("state", query["state"]!), ("iss", configuration.issuer),
         ]))!
         guard let hook = onBrowser.get() else { return callback }
-        return try await hook(url, callback)
+        do { return try await hook(url, callback) } catch { throw error as! AuthikaError }
     }
 
     func send(_ request: URLRequest) async throws(TransportError) -> Response {
         let name = request.url!.lastPathComponent
         state.update { $0.requests.append(name) }
-        if let before = before.get(), let response = try await before(request) { return response }
-        let response = answer(name, request)
-        guard let after = after.get() else { return response }
-        return try after(request, response)
+        do {
+            if let before = before.get(), let response = try await before(request) { return response }
+            let response = answer(name, request)
+            guard let after = after.get() else { return response }
+            return try after(request, response)
+        } catch {
+            throw error as! TransportError
+        }
     }
 
     private func answer(_ name: String, _ request: URLRequest) -> Response {

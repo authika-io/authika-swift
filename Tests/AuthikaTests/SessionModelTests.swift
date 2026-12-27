@@ -34,10 +34,10 @@ import FoundationNetworking
         let f = Fixture()
         let model = SessionModel(client: f.client)
         await model.start()
-        f.issuer.onBrowser.set { _, _ throws(AuthikaError) in throw .cancelled }
+        f.issuer.onBrowser.set { _, _ in throw AuthikaError.cancelled }
         await model.signIn()
         #expect(model.state == .signedOut && model.problem == nil)
-        f.issuer.onBrowser.set { _, _ throws(AuthikaError) in throw .denied }
+        f.issuer.onBrowser.set { _, _ in throw AuthikaError.denied }
         await model.signIn()
         #expect(model.state == .signedOut && model.problem == .denied)
         f.issuer.onBrowser.set(nil)
@@ -48,7 +48,7 @@ import FoundationNetworking
     @Test func outageAtLaunchCanBeRetriedOrDiscarded() async throws {
         let f = Fixture()
         _ = try await f.client.signIn()
-        f.issuer.before.set { _ throws(TransportError) in throw .notSent }
+        f.issuer.before.set { _ in throw TransportError.notSent }
         let model = SessionModel(client: f.relaunched())
         await model.start()
         #expect(model.state == .unavailable && model.problem == .unavailable)
@@ -58,7 +58,7 @@ import FoundationNetworking
         await model.start()
         guard case .signedIn = model.state else { Issue.record("not restored"); return }
 
-        f.issuer.before.set { _ throws(TransportError) in throw .notSent }
+        f.issuer.before.set { _ in throw TransportError.notSent }
         await model.validate()
         guard case .signedIn = model.state else { Issue.record("outage ended the session"); return }
         await model.signOut()
