@@ -39,7 +39,7 @@ jobs:
         run: AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc" swift test -Xswiftc -warnings-as-errors
       - name: Test the Keychain and the whole flow in a simulator
         run: bash Tests/simulator.sh "$RUNNER_TEMP/authika/target/debug/examples/oidc" "$RUNNER_TEMP/flow.xcresult"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure()
         with:
           name: simulator-result

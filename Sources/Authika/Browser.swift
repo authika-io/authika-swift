@@ -7,6 +7,11 @@ package protocol Browser: Sendable {
 
 #if canImport(AuthenticationServices)
 import AuthenticationServices
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// The platform authentication session. The system returns the callback only
 /// to the app that started it, even if another app claims the same scheme.
