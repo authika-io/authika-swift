@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 env:
   # The synthetic issuer with the native demo clients (authika-io/authika#447).
-  ISSUER_COMMIT: d138797e7078cbe8f289f2dfab11c9aa7cd10e57
+  ISSUER_COMMIT: b88cdda927d92a621a5d4ac167eabb3eacc5ae7e
 jobs:
   linux:
     runs-on: ubuntu-24.04
