@@ -82,4 +82,44 @@ import FoundationNetworking
         await task.value
         #expect(model.state == .signedOut && model.problem == nil)
     }
+
+    @Test func lateValidationCannotEndTheNextSession() async {
+        let f = Fixture()
+        let model = SessionModel(client: f.client)
+        await model.start()
+        await model.signIn()
+        let gate = Gate()
+        f.issuer.before.set { request in
+            if request.url!.lastPathComponent == "userinfo" { await gate.pass() }
+            return nil
+        }
+        let check = Task { await model.validate() }
+        #expect(await eventually { await gate.arrivals == 1 })
+        await model.signOut()
+        await model.signIn()
+        let next = model.state
+        await gate.release()
+        await check.value
+        #expect(model.state == next && next != .signedOut && model.problem == nil)
+        #expect(await f.client.session != nil)
+    }
+
+    @Test func aSessionLostWhileValidatingIsShown() async {
+        let f = Fixture()
+        let model = SessionModel(client: f.client)
+        await model.start()
+        await model.signIn()
+        // Locked storage keeps the session. A failed save ends it.
+        f.elapsed.set(.seconds(120))
+        f.storage.failures.set(["load"])
+        await model.validate()
+        #expect(model.state != .signedOut)
+        f.storage.failures.set(["save"])
+        await model.validate()
+        #expect(await f.client.session == nil)
+        #expect(model.state == .signedOut && model.problem == .storageUnavailable)
+        f.storage.failures.set([])
+        await model.signIn()
+        #expect(model.state != .signedOut)
+    }
 }

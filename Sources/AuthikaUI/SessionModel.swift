@@ -22,6 +22,8 @@ public final class SessionModel {
     @ObservationIgnored public let client: AuthikaClient
     @ObservationIgnored private var starting = false
     @ObservationIgnored private var validating = false
+    /// Tells sessions of the same person apart.
+    @ObservationIgnored private var lifecycle = 0
 
     public init(client: AuthikaClient) {
         self.client = client
@@ -74,15 +76,24 @@ public final class SessionModel {
         guard case .signedIn = state, !validating else { return }
         validating = true
         defer { validating = false }
-        let before = state
-        guard let valid = try? await client.validate(), !valid, state == before else { return }
+        let current = lifecycle
+        var reason = AuthikaError.sessionEnded
+        do {
+            if try await client.validate() { return }
+        } catch {
+            reason = Self.problem(error)
+        }
+        // An error can also mean that the client had to end the session.
+        guard await client.session == nil, current == lifecycle else { return }
+        lifecycle += 1
         state = .signedOut
-        problem = .sessionEnded
+        problem = reason
     }
 
     /// Ends the session. Also retries after `signOutUnconfirmed`, and discards
     /// a stored session that is `unavailable`.
     public func signOut() async {
+        lifecycle += 1
         state = .signedOut
         problem = nil
         do {
