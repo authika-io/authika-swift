@@ -33,3 +33,16 @@ jobs:
             fi
             wait $job && echo "run $run passed" || { echo "run $run failed"; grep -E "✘" out.txt | head; }
           done
+  tint:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash Tests/build-issuer.sh "$RUNNER_TEMP/authika" b88cdda927d92a621a5d4ac167eabb3eacc5ae7e
+      - run: |
+          sed -i '' 's/\.prominent()$/.prominent().tint(Color(red: 0, green: 0.35, blue: 0.8))/' Sources/AuthikaUI/SessionViews.swift
+          sed -i '' 's/-parallel-testing-enabled NO/& -only-testing:FlowTests\/FlowTests\/testSignInScreenPassesTheAccessibilityAudit/' Tests/simulator.sh
+          git diff
+          bash Tests/simulator.sh "$RUNNER_TEMP/authika/target/debug/examples/oidc" "$RUNNER_TEMP/flow.xcresult"

@@ -118,18 +118,26 @@ public struct SignInView: View {
                 .accessibilityIdentifier("authika.cancel")
         case .unavailable:
             Button { Task { await model.start() } } label: { Text(text.retry) }
-                .buttonStyle(.borderedProminent)
+                .prominent()
                 .accessibilityIdentifier("authika.retry")
             SignOutButton(model, text: text)
         default:
             Button { Task { await model.signIn() } } label: { Text(text.signIn) }
-                .buttonStyle(.borderedProminent)
+                .prominent()
                 .accessibilityIdentifier("authika.sign-in")
             if model.problem == .signOutUnconfirmed {
                 Button { Task { await model.signOut() } } label: { Text(text.retrySignOut) }
                     .accessibilityIdentifier("authika.retry-sign-out")
             }
         }
+    }
+}
+
+private extension View {
+    /// The main action of a screen. White on the default blue has a contrast
+    /// of only 4:1, which is enough for large bold text but not for body text.
+    func prominent() -> some View {
+        font(.title3.bold()).controlSize(.large).buttonStyle(.borderedProminent)
     }
 }
 
