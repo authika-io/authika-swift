@@ -61,6 +61,11 @@ final class FlowTests: XCTestCase {
     }
 
     func testSignInScreenPassesTheAccessibilityAudit() throws {
-        try app.performAccessibilityAudit()
+        var issues: [String] = []
+        try app.performAccessibilityAudit { issue in
+            issues.append("\(issue.compactDescription) [\(issue.element?.debugDescription.prefix(200) ?? "no element")]")
+            return true
+        }
+        XCTAssertEqual(issues, [])
     }
 }

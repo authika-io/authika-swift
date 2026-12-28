@@ -19,6 +19,20 @@ final class Box<Value: Sendable>: @unchecked Sendable {
     }
 }
 
+extension Process {
+    /// Starts the process and returns a semaphore that signals its exit.
+    ///
+    /// Use it in place of `waitUntilExit()`, which needs the run loop of the
+    /// thread that started the process. Tests move between threads, and on
+    /// macOS that call then sometimes never returned.
+    func start() throws -> DispatchSemaphore {
+        let exited = DispatchSemaphore(value: 0)
+        terminationHandler = { _ in exited.signal() }
+        try run()
+        return exited
+    }
+}
+
 /// Runs the OpenSSL command. Tests use it as an implementation that is
 /// independent of the SDK, and as the only one on Linux.
 enum OpenSSL {
@@ -34,8 +48,7 @@ enum OpenSSL {
             process.standardInput = FileHandle(forReadingAtPath: paths[0])
             process.standardOutput = FileHandle(forWritingAtPath: paths[1])
             process.standardError = FileHandle.nullDevice
-            try process.run()
-            process.waitUntilExit()
+            try process.start().wait()
             return (process.terminationStatus, try Data(contentsOf: URL(fileURLWithPath: paths[1])))
         }
     }
