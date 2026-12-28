@@ -10,7 +10,8 @@ private let binary = ProcessInfo.processInfo.environment["AUTHIKA_ISSUER"]
 
 /// The real synthetic issuer from authika-io/authika, on a free port.
 private final class LiveIssuer {
-    let process = Process()
+    private let process = Process()
+    private let exited: DispatchSemaphore
     private let input = Pipe(), errors = Pipe()
     let port: UInt16
 
@@ -20,7 +21,7 @@ private final class LiveIssuer {
         process.standardInput = input
         process.standardError = errors
         process.standardOutput = FileHandle.nullDevice
-        try process.run()
+        exited = try process.start()
         let line = Self.line(errors)
         port = UInt16(line.split(separator: ":").last!)!
     }
@@ -40,7 +41,7 @@ private final class LiveIssuer {
         // SIGKILL, because a child started from a worker thread can inherit a
         // mask that blocks SIGTERM.
         kill(process.processIdentifier, SIGKILL)
-        process.waitUntilExit()
+        exited.wait()
     }
 }
 
