@@ -14,4 +14,13 @@ runtime = max((r for r in devices if ".iOS-" in r and any("iPhone" in d["name"] 
               key=lambda r: [int(n) for n in r.split(".iOS-")[1].split("-")])
 print(next(d["udid"] for d in devices[runtime] if "iPhone" in d["name"]))')
 xcodebuild test -quiet -project "$(dirname "$0")/../Example/AuthikaExample.xcodeproj" -scheme AuthikaExample \
-  -destination "platform=iOS Simulator,id=$device" -resultBundlePath "$result" -parallel-testing-enabled NO
+  -destination "platform=iOS Simulator,id=$device" -resultBundlePath "$result" -parallel-testing-enabled NO || {
+  status=$?
+  # The quiet log names failed tests without their reasons.
+  xcrun xcresulttool get test-results summary --path "$result" --compact |
+    python3 -c '
+import json, sys
+for failure in json.load(sys.stdin).get("testFailures", []):
+    print(failure.get("testName"), "-", failure.get("failureText"))' || true
+  exit $status
+}
