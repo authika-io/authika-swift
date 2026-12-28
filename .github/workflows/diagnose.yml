@@ -1,0 +1,35 @@
+name: Diagnose hang (temporary)
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: diagnose-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  loop:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: bash Tests/build-issuer.sh "$RUNNER_TEMP/authika" b88cdda927d92a621a5d4ac167eabb3eacc5ae7e
+      - run: swift build --build-tests
+      - run: |
+          export AUTHIKA_ISSUER="$RUNNER_TEMP/authika/target/debug/examples/oidc"
+          for run in $(seq 40); do
+            [ $SECONDS -lt 420 ] || break
+            swift test --skip-build --disable-xctest > out.txt 2>&1 &
+            job=$!
+            for second in $(seq 40); do kill -0 $job 2>/dev/null || break; sleep 1; done
+            if kill -0 $job 2>/dev/null; then
+              echo "run $run hangs"
+              pid=$(pgrep -f swiftpm-testing | tail -1)
+              ps -ax -o pid,ppid,etime,command | grep -E "openssl|oidc|swiftpm" | cut -c1-200
+              sample "$pid" 2 -file stack.txt > /dev/null 2>&1
+              grep -vE "^ +\+ +[0-9]+ (start_wqthread|_pthread)" stack.txt | head -400
+              exit 1
+            fi
+            wait $job && echo "run $run passed" || { echo "run $run failed"; grep -E "✘" out.txt | head; }
+          done
